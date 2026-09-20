@@ -1,41 +1,58 @@
-# 🧪 Universal Dynamic Titration Calculator & Simulation Engine
+# Universal Dynamic Titration Calculator 🧪
+
+[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
+[![Web-based](https://img.shields.io/badge/Platform-Web-blue.svg)]()
+
+An advanced, browser-based analytical chemistry engine and visual simulation tool. Designed for pharmacy and chemistry students, educators, and laboratory professionals, this application provides real-time virtual titration simulations, complex analytical calculations, and dynamic titration curve plotting without requiring any external software installations. 
+
+**Created by:** Joash Sam  
+**Live Demo:** [Universal Dynamic Titration Calculator](https://joashsam07-cell.github.io/Titration-engine/)[cite: 2]
 
 ---
-# Interactive Quantitative Titration Engine and Simulation Tool
 
-An open-source, web-based computational engine and simulation platform designed to support quantitative volumetric analysis in undergraduate chemistry and pharmacy and basic engineering chemistry curricula.
+## ✨ Key Features
 
-🌐 **Live Application:** [https://joashsam07-cell.github.io/Titration-engine/](https://joashsam07-cell.github.io/Titration-engine/)
+### 1. Interactive Titration Engine
+* **Extensive Chemical Database:** Supports a wide range of standard titrants and samples, accommodating strong/weak acid-base, polyprotic (e.g., $H_3PO_4$, $Na_2CO_3$), redox, and complexometric titrations.
+* **Real-Time Visual Simulator:** Features an SVG-based virtual burette and flask. The flask liquid dynamically changes color based on calculated pH transitions and the selected indicator (e.g., Phenolphthalein, Methyl Orange, Bromothymol Blue).
+* **Digital Titration Practice Mode:** Gamifies the learning experience by generating a randomized, secret normality for the flask sample, challenging users to visually find the endpoint and grading their accuracy.
+* **Advanced Analytics:** Automatically calculates Normality (or IUPAC Molarity), Assay / Percentage Purity (% w/v), and Solubility.
+
+### 2. Analytical Graphing & Curve Plotting
+* **Theoretical vs. Experimental:** Plots ideal theoretical curves overlaid with actual experimental tabular readings[cite: 2].
+* **Derivative Analysis:** Calculates and graphs 1st ($dY/dV$) and 2nd ($d^2Y/dV^2$) numerical derivatives to precisely isolate equivalence point inflection zones[cite: 2].
+* **Dynamic Viewport:** Includes X and Y-axis zoom sliders to inspect exact transition ranges[cite: 2].
+
+### 3. Precipitation Titration Visualiser 💧
+* Simulates and calculates precipitation titrations using **Mohr's**, **Volhard's**, and **Modified Volhard's (Back-Titration)** methods[cite: 2].
+* Plots pAg (Silver Ion) or pX (Halide Ion) curves based on exact Solubility Product Constants (Ksp)[cite: 2].
+
+### 4. Reagent Preparation Calculator ⚖️
+* Generates precise step-by-step recipes to prepare chemical standard solutions[cite: 2].
+* Supports starting from solid/pure powders (weighing), liquid stock solutions (dilution using $C_1V_1 = C_2V_2$), and percentage (% w/v) preparations[cite: 2].
+
+### 5. Built-in Utilities
+* **Floating Scientific Calculator:** A zero-lag, embedded scientific calculator with trigonometric and logarithmic functions built directly into the UI[cite: 2].
+* **PDF Reporting:** Generates shareable summary PDF reports directly from the browser[cite: 2].
+* **Session Persistence:** Automatically saves tabular readings and inputs to browser `localStorage` to prevent data loss upon refreshing[cite: 2].
 
 ---
 
-## Overview
-This platform provides comprehensive digital simulation and automated calculation tools to bridge the gap between theoretical stoichiometry and practical laboratory execution. It is built to minimize manual arithmetic errors, assist with pre-lab preparation, and enhance student comprehension of equivalence points across multiple titration methodologies.
+## 🛠️ Technical Architecture
 
-## Supported Methodologies
-The computational engine processes parameters across a wide range of volumetric systems:
-* Acid-Base Titrations
-* Redox Titrations
-* Complexometric Titrations
-* Non-Aqueous Titrations
-* Iodometry and Iodimetry
-* Cerimetry
-* Precipitation (Argentometry)
+This application is built focusing on maximum accessibility and zero dependencies. 
 
-## Key Pedagogical Features
-* **Automated Computation Modules:** Instantly calculates normality, molarity, assay percentages, and purity to reduce manual calculation bottlenecks.
-* **Pre-Lab Simulation Workspace:** Allows students to preview expected titration behaviors and indicator color transitions prior to physical laboratory work.
-* **Digital Data Logging:** Standardized tables to record experimental trials, compute mean values, and isolate concordant readings.
-* **Dynamic Graphical Analysis:** Automatically plots titration curves to visualize equivalence points and pH/potential transitions.
-* **Reagent Preparation Assistant:** Computes precise solid masses and volumetric dilutions required for solution preparation.
-* **Integrated Error Analysis:** Compares experimental student data against theoretical benchmarks to calculate percentage error.
+* **Frontend:** Pure HTML5, CSS3, and Vanilla JavaScript[cite: 2].
+* **Styling:** Custom glassmorphism UI design with CSS variables and responsive grid layouts[cite: 2].
+* **Rendering:** Uses the HTML5 `<canvas>` API for rendering complex analytical graphs and numerical derivatives, and SVG for the fluid visual simulator[cite: 2].
+* **PWA Ready:** Includes a `manifest.json` and service worker (`sw.js`) setup for offline installation capabilities[cite: 2].
 
-## Target Audience
-* Undergraduate Pharmacy (B.Pharm) and Chemistry students.
-* High school advanced science students and educators seeking interactive digital laboratory supplements.
+---
 
-## Local Development & Usage
-The application is entirely client-side and built using modern web standards. To run or inspect the source code locally:
-1. Clone the repository:
+## 🚀 Installation & Local Usage
+
+Because the application is a fully static client-side tool, no complex build steps or backend servers are required.
+
+1. **Clone the repository:**
    ```bash
-   git clone [https://github.com/JoashSam07-cell/Titration-engine.git](https://github.com/JoashSam07-cell/Titration-engine.git)
+   git clone [https://github.com/joashsam07-cell/Titration-engine.git](https://github.com/joashsam07-cell/Titration-engine.git)
