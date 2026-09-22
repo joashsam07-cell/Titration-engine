@@ -821,158 +821,207 @@
     .tour-btn:hover { background: var(--primary); }
     .tour-skip { background: none; color: #64748b; border: none; cursor: pointer; font-size: 0.85rem; text-decoration: underline; }
 
-    /* FLOATING SCIENTIFIC CALCULATOR STYLES */
-    #sci-calc-launcher {
-      position: fixed;
-      bottom: 20px;
-      right: 20px;
-      background: linear-gradient(135deg, #1e3a8a, #2563eb);
-      color: white;
-      padding: 12px 20px;
-      border-radius: 50px;
-      cursor: pointer;
-      font-weight: bold;
-      box-shadow: 0 6px 20px rgba(37, 99, 235, 0.4);
-      z-index: 9999;
-      font-family: 'Segoe UI', system-ui, sans-serif;
-      transition: all 0.3s ease;
+ /* SIDEBAR LAB TOOLS STYLES */
+    #sidebar-calc-box {
+      width: 100%;
+      background: #0f172a; /* Sleek dark casing */
+      border-radius: 12px;
+      box-shadow: 0 8px 25px rgba(15, 23, 42, 0.25), inset 0 1px 1px rgba(255,255,255,0.05);
+      border: 1px solid #334155;
       display: flex;
-      align-items: center;
-      gap: 8px;
-      user-select: none;
-    }
-    #sci-calc-launcher:hover {
-      transform: translateY(-2px);
-      box-shadow: 0 8px 24px rgba(37, 99, 235, 0.6);
-    }
-    #sci-calc-box {
-      position: fixed;
-      bottom: 80px;
-      right: 20px;
-      width: 340px;
-      max-width: calc(100vw - 40px);
-      background: rgba(255, 255, 255, 0.96);
-      backdrop-filter: blur(8px);
-      border-radius:16px;
-      box-shadow: 0 15px 45px rgba(15, 23, 42, 0.25);
-      border: 1px solid rgba(203, 213, 225, 0.8);
-      display: none;
       flex-direction: column;
       overflow: hidden;
-      z-index: 9999;
       font-family: 'Segoe UI', system-ui, sans-serif;
     }
-    .calc-header {
-      background: linear-gradient(135deg, #1e3a8a, #2563eb);
-      color: white;
-      padding: 12px 16px;
-      font-weight: bold;
-      font-size: 0.95rem;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-    }
+
+    /* CALCULATOR INTERNAL STYLES */
     .calc-display-area {
-      background: #0f172a;
-      color: #38bdf8;
-      padding: 12px 16px;
+      background: #020617; /* Deep black for digital screen */
+      padding: 16px 20px;
       text-align: right;
       display: flex;
       flex-direction: column;
       justify-content: center;
-      min-height: 64px;
+      min-height: 80px;
+      border-bottom: 2px solid #334155;
+      box-shadow: inset 0 4px 15px rgba(0,0,0,0.6);
     }
     .calc-expr {
-      font-size: 0.88rem;
-      color: #94a3b8;
-      min-height: 18px;
+      font-size: 0.95rem;
+      color: #64748b;
+      min-height: 20px;
       word-wrap: break-word;
-      font-family: monospace;
+      font-family: 'Courier New', Courier, monospace;
+      letter-spacing: 1px;
     }
     .calc-res {
-      font-size: 1.4rem;
+      font-size: 1.9rem;
       font-weight: bold;
-      color: #f8fafc;
+      color: #38bdf8; /* Glowing cyan */
+      text-shadow: 0 0 12px rgba(56, 189, 248, 0.4);
       overflow: hidden;
       text-overflow: ellipsis;
-      font-family: monospace;
+      font-family: 'Courier New', Courier, monospace;
+      letter-spacing: 1px;
+      margin-top: 4px;
     }
     .calc-pad {
-      padding: 10px;
+      padding: 14px;
       display: grid;
       grid-template-columns: repeat(5, 1fr);
-      gap: 6px;
-      background: #f8fafc;
+      gap: 8px;
+      background: #0f172a;
     }
     .c-btn {
-      padding: 10px 4px;
-      border: 1px solid #e2e8f0;
-      border-radius: 8px;
-      background: white;
+      padding: 12px 0;
+      border: none;
+      border-radius: 6px;
+      background: #334155;
       font-weight: 600;
-      font-size: 0.85rem;
+      font-size: 0.95rem;
       cursor: pointer;
-      transition: all 0.15s ease;
-      color: #334155;
+      transition: all 0.2s ease;
+      color: #f8fafc;
       text-align: center;
       user-select: none;
+      box-shadow: 0 2px 4px rgba(0,0,0,0.3), inset 0 1px 1px rgba(255,255,255,0.05);
     }
     .c-btn:hover {
-      background: #e2e8f0;
+      background: #475569;
       transform: translateY(-1px);
+      box-shadow: 0 4px 8px rgba(0,0,0,0.4), inset 0 1px 1px rgba(255,255,255,0.1);
     }
     .c-btn:active {
       transform: translateY(1px);
+      box-shadow: 0 1px 2px rgba(0,0,0,0.2);
     }
     .c-btn.fn {
-      background: #eff6ff;
-      color: #1d4ed8;
-      font-size: 0.8rem;
+      background: #1e293b;
+      color: #94a3b8;
+      font-size: 0.85rem;
+    }
+    .c-btn.fn:hover {
+      background: #334155;
+      color: #f1f5f9;
     }
     .c-btn.op {
-      background: #fef3c7;
-      color: #92400e;
+      background: #2563eb;
+      color: white;
+      font-size: 1.1rem;
+      box-shadow: 0 2px 4px rgba(37,99,235,0.3), inset 0 1px 1px rgba(255,255,255,0.2);
+    }
+    .c-btn.op:hover {
+      background: #3b82f6;
     }
     .c-btn.equal {
       background: #059669;
       color: white;
-      border-color: #047857;
       grid-column: span 2;
+      font-size: 1.1rem;
+      box-shadow: 0 2px 4px rgba(5,150,105,0.3), inset 0 1px 1px rgba(255,255,255,0.2);
     }
     .c-btn.equal:hover {
-      background: #047857;
+      background: #10b981;
     }
     .c-btn.clear {
-      background: #fee2e2;
-      color: #b91c1c;
+      background: #be123c;
+      color: white;
+      box-shadow: 0 2px 4px rgba(190,18,60,0.3), inset 0 1px 1px rgba(255,255,255,0.2);
+    }
+    .c-btn.clear:hover {
+      background: #e11d48;
     }
   </style>
 </head>
 <body>
 
-<!-- SIDEBAR TOGGLE & PANEL FOR TITRATION GRAPH -->
-<button class="sidebar-toggle-btn" onclick="toggleSidebar()">📈 Titration Graph</button>
-<div id="titrationSidebar" class="sidebar-panel">
+<!-- SIDEBAR TOGGLE & PANEL FOR LAB TOOLS -->
+<button class="sidebar-toggle-btn" onclick="toggleSidebar()">🧮 Lab Tools</button>
+<div id="labToolsSidebar" class="sidebar-panel" style="overflow-y: auto;">
   <div class="sidebar-header">
-    <h3>Titration Curve & Equivalence Point</h3>
+    <h3>Lab Tools</h3>
     <button onclick="toggleSidebar()" class="close-btn">&times;</button>
   </div>
-  <div class="sidebar-body" style="text-align: center;">
-    
-    <!-- Added Derivative Controls for Sidebar -->
-    <div class="form-group" style="text-align: center; margin-bottom: 5px;">
-      <label class="radio-label" style="display:inline-flex; font-size:0.8rem; margin-right:5px;"><input type="radio" name="sideGraphDeriv" value="none" checked onchange="document.querySelector('input[name=\'graphDerivative\'][value=\'none\']').checked=true; drawTitrationCurveOnCanvas('titrationChart', 'graphInfo')"> Std</label>
-      <label class="radio-label" style="display:inline-flex; font-size:0.8rem; margin-right:5px;"><input type="radio" name="sideGraphDeriv" value="first" onchange="document.querySelector('input[name=\'graphDerivative\'][value=\'first\']').checked=true; drawTitrationCurveOnCanvas('titrationChart', 'graphInfo')"> 1st Deriv</label>
-      <label class="radio-label" style="display:inline-flex; font-size:0.8rem;"><input type="radio" name="sideGraphDeriv" value="second" onchange="document.querySelector('input[name=\'graphDerivative\'][value=\'second\']').checked=true; drawTitrationCurveOnCanvas('titrationChart', 'graphInfo')"> 2nd Deriv</label>
-    </div>
-    
-    <div class="form-group" style="text-align: center; margin-bottom: 10px; background:#f1f5f9; padding:5px; border-radius:5px;">
-       <label style="font-size: 0.75rem; margin-right: 10px;">Zoom X: <input type="range" id="zoomX_side" min="1" max="10" value="1" step="0.1" oninput="drawTitrationCurveOnCanvas('titrationChart', 'graphInfo')" style="width:60px; vertical-align:middle;"></label>
-       <label style="font-size: 0.75rem;">Zoom Y: <input type="range" id="zoomY_side" min="1" max="10" value="1" step="0.1" oninput="drawTitrationCurveOnCanvas('titrationChart', 'graphInfo')" style="width:60px; vertical-align:middle;"></label>
+  <div class="sidebar-body">
+    <!-- Scientific Calculator -->
+    <div class="section-title" style="font-size: 0.9rem; padding: 5px 10px; margin-bottom: 10px;">Scientific Calculator</div>
+    <div id="sidebar-calc-box">
+      <div class="calc-display-area" style="border-radius: 8px 8px 0 0;">
+        <div class="calc-expr" id="sciCalcExpr"></div>
+        <div class="calc-res" id="sciCalcRes">0</div>
+      </div>
+      <div class="calc-pad">
+        <button class="c-btn fn" onclick="sciInput('degRad')">DEG</button>
+        <button class="c-btn fn" onclick="sciInput('sin(')">sin</button>
+        <button class="c-btn fn" onclick="sciInput('cos(')">cos</button>
+        <button class="c-btn fn" onclick="sciInput('tan(')">tan</button>
+        <button class="c-btn clear" onclick="sciClear()">AC</button>
+
+        <button class="c-btn fn" onclick="sciInput('pH')">-log</button>
+        <button class="c-btn fn" onclick="sciInput('log10(')">log</button>
+        <button class="c-btn fn" onclick="sciInput('log(')">ln</button>
+        <button class="c-btn fn" onclick="sciInput('10^(')">10ˣ</button>
+        <button class="c-btn clear" onclick="sciBackspace()">⌫</button>
+
+        <button class="c-btn fn" onclick="sciInput('(')">(</button>
+        <button class="c-btn fn" onclick="sciInput(')')">)</button>
+        <button class="c-btn fn" onclick="sciInput('sqrt(')">√</button>
+        <button class="c-btn fn" onclick="sciInput('^2')">x²</button>
+        <button class="c-btn op" onclick="sciInput('/')">÷</button>
+
+        <button class="c-btn" onclick="sciInput('7')">7</button>
+        <button class="c-btn" onclick="sciInput('8')">8</button>
+        <button class="c-btn" onclick="sciInput('9')">9</button>
+        <button class="c-btn fn" onclick="sciInput('^')">xʸ</button>
+        <button class="c-btn op" onclick="sciInput('*')">×</button>
+
+        <button class="c-btn" onclick="sciInput('4')">4</button>
+        <button class="c-btn" onclick="sciInput('5')">5</button>
+        <button class="c-btn" onclick="sciInput('6')">6</button>
+        <button class="c-btn fn" onclick="sciInput('PI')">π</button>
+        <button class="c-btn op" onclick="sciInput('-')">−</button>
+
+        <button class="c-btn" onclick="sciInput('1')">1</button>
+        <button class="c-btn" onclick="sciInput('2')">2</button>
+        <button class="c-btn" onclick="sciInput('3')">3</button>
+        <button class="c-btn fn" onclick="sciInput('E')">e</button>
+        <button class="c-btn op" onclick="sciInput('+')">+</button>
+
+        <button class="c-btn" onclick="sciInput('0')">0</button>
+        <button class="c-btn" onclick="sciInput('.')">.</button>
+        <button class="c-btn fn" onclick="sciInput('e')">EXP</button>
+        <button class="c-btn equal" onclick="sciEvaluate()">=</button>
+      </div>
     </div>
 
-    <canvas id="titrationChart" width="280" height="260" style="background: #f8fafc; border: 1px solid var(--border); border-radius: 6px; box-shadow: inset 0 2px 5px rgba(0,0,0,0.03);"></canvas>
-    <div id="graphInfo" style="font-size: 0.85rem; margin-top: 15px; color: #475569; text-align: left; line-height: 1.5;"></div>
+    <!-- Unit Converter -->
+    <div class="section-title" style="font-size: 0.9rem; padding: 5px 10px; margin-top: 20px; margin-bottom: 10px;">Unit Converter</div>
+    <div style="background: #f8fafc; border: 1px solid var(--border); border-radius: 8px; padding: 15px;">
+        <div class="form-group" style="margin-bottom: 10px;">
+          <label style="font-size: 0.8rem;">Category:</label>
+          <select id="uc-category" onchange="updateUCUnits()" style="padding: 6px; font-size: 0.85rem;">
+              <option value="mass">Mass / Weight</option>
+              <option value="volume">Volume / Liquids</option>
+          </select>
+        </div>
+        <div class="form-group" style="margin-bottom: 10px;">
+          <label style="font-size: 0.8rem;">Value:</label>
+          <input type="number" id="uc-input" value="1" oninput="convertUnits()" style="padding: 6px; font-size: 0.85rem; width: 100%;">
+        </div>
+        <div class="grid-2 form-group" style="margin-bottom: 10px; gap: 5px;">
+          <div>
+            <label style="font-size: 0.8rem;">From:</label>
+            <select id="uc-from" onchange="convertUnits()" style="padding: 6px; font-size: 0.85rem; width: 100%;"></select>
+          </div>
+          <div>
+            <label style="font-size: 0.8rem;">To:</label>
+            <select id="uc-to" onchange="convertUnits()" style="padding: 6px; font-size: 0.85rem; width: 100%;"></select>
+          </div>
+        </div>
+        <div style="background: #e0f2fe; border: 1px solid #bae6fd; color: #0369a1; padding: 10px; border-radius: 6px; text-align: center; font-weight: bold; font-size: 0.95rem;">
+            Result: <span id="uc-result">1000 mg</span>
+        </div>
+    </div>
   </div>
 </div>
 
@@ -1647,62 +1696,7 @@
   </div>
 </div>
 
-<!-- FLOATING SCIENTIFIC CALCULATOR WIDGET -->
-<div id="sci-calc-launcher" onclick="toggleSciCalc()">🧮</div>
-
-<div id="sci-calc-box">
-  <div class="calc-header">
-    <span>Scientific Lab Calculator</span>
-    <span style="cursor:pointer; font-size:1.2rem;" onclick="toggleSciCalc()">✕</span>
-  </div>
-  <div class="calc-display-area">
-    <div class="calc-expr" id="sciCalcExpr"></div>
-    <div class="calc-res" id="sciCalcRes">0</div>
-  </div>
-  <div class="calc-pad">
-    <button class="c-btn fn" onclick="sciInput('degRad')">DEG</button>
-    <button class="c-btn fn" onclick="sciInput('sin(')">sin</button>
-    <button class="c-btn fn" onclick="sciInput('cos(')">cos</button>
-    <button class="c-btn fn" onclick="sciInput('tan(')">tan</button>
-    <button class="c-btn clear" onclick="sciClear()">AC</button>
-
-    <button class="c-btn fn" onclick="sciInput('pH')">-log</button>
-    <button class="c-btn fn" onclick="sciInput('log10(')">log</button>
-    <button class="c-btn fn" onclick="sciInput('log(')">ln</button>
-    <button class="c-btn fn" onclick="sciInput('10^(')">10ˣ</button>
-    <button class="c-btn clear" onclick="sciBackspace()">⌫</button>
-
-    <button class="c-btn fn" onclick="sciInput('(')">(</button>
-    <button class="c-btn fn" onclick="sciInput(')')">)</button>
-    <button class="c-btn fn" onclick="sciInput('sqrt(')">√</button>
-    <button class="c-btn fn" onclick="sciInput('^2')">x²</button>
-    <button class="c-btn op" onclick="sciInput('/')">÷</button>
-
-    <button class="c-btn" onclick="sciInput('7')">7</button>
-    <button class="c-btn" onclick="sciInput('8')">8</button>
-    <button class="c-btn" onclick="sciInput('9')">9</button>
-    <button class="c-btn fn" onclick="sciInput('^')">xʸ</button>
-    <button class="c-btn op" onclick="sciInput('*')">×</button>
-
-    <button class="c-btn" onclick="sciInput('4')">4</button>
-    <button class="c-btn" onclick="sciInput('5')">5</button>
-    <button class="c-btn" onclick="sciInput('6')">6</button>
-    <button class="c-btn fn" onclick="sciInput('PI')">π</button>
-    <button class="c-btn op" onclick="sciInput('-')">−</button>
-
-    <button class="c-btn" onclick="sciInput('1')">1</button>
-    <button class="c-btn" onclick="sciInput('2')">2</button>
-    <button class="c-btn" onclick="sciInput('3')">3</button>
-    <button class="c-btn fn" onclick="sciInput('E')">e</button>
-    <button class="c-btn op" onclick="sciInput('+')">+</button>
-
-    <button class="c-btn" onclick="sciInput('0')">0</button>
-    <button class="c-btn" onclick="sciInput('.')">.</button>
-    <button class="c-btn fn" onclick="sciInput('e')">EXP</button>
-    <button class="c-btn equal" onclick="sciEvaluate()">=</button>
-  </div>
-</div>
-
+<!-- Old floating calculator widget removed, integrated into sidebar -->
 <script>
  const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbzkaI7_sznvCCu7bOIsZb2ZiXZ68pKxNGTX3QN71CA6_htPSX2bi7HgMWoJiJB_0nBX/exec";
 
@@ -2089,13 +2083,69 @@ const pairConfigMap = {
     }
   }
 
-  function toggleSidebar() {
-    const sidebar = document.getElementById('titrationSidebar');
+function toggleSidebar() {
+    const sidebar = document.getElementById('labToolsSidebar');
     sidebar.classList.toggle('open');
-    if (sidebar.classList.contains('open')) {
-      drawTitrationCurveOnCanvas('titrationChart', 'graphInfo');
-    }
   }
+
+  // UNIT CONVERTER LOGIC
+  const ucUnits = {
+      mass: [
+          { id: 'g', name: 'Grams (g)', factor: 1 },
+          { id: 'mg', name: 'Milligrams (mg)', factor: 0.001 },
+          { id: 'kg', name: 'Kilograms (kg)', factor: 1000 },
+          { id: 'ug', name: 'Micrograms (µg)', factor: 1e-6 },
+          { id: 'lb', name: 'Pounds (lb)', factor: 453.592 },
+          { id: 'oz', name: 'Ounces (oz)', factor: 28.3495 }
+      ],
+      volume: [
+          { id: 'L', name: 'Liters (L)', factor: 1 },
+          { id: 'mL', name: 'Milliliters (mL)', factor: 0.001 },
+          { id: 'uL', name: 'Microliters (µL)', factor: 1e-6 },
+          { id: 'gal', name: 'US Gallons (gal)', factor: 3.78541 },
+          { id: 'oz_fl', name: 'Fluid Ounces (fl oz)', factor: 0.0295735 }
+      ]
+  };
+
+  function updateUCUnits() {
+      const category = document.getElementById('uc-category').value;
+      const fromSelect = document.getElementById('uc-from');
+      const toSelect = document.getElementById('uc-to');
+      
+      fromSelect.innerHTML = '';
+      toSelect.innerHTML = '';
+      
+      ucUnits[category].forEach(unit => {
+          fromSelect.add(new Option(unit.name, unit.factor));
+          toSelect.add(new Option(unit.name, unit.factor));
+      });
+      
+      if(ucUnits[category].length > 1) {
+          toSelect.selectedIndex = 1; 
+      }
+      convertUnits();
+  }
+
+  function convertUnits() {
+      const val = parseFloat(document.getElementById('uc-input').value) || 0;
+      const fromFactor = parseFloat(document.getElementById('uc-from').value);
+      const toFactor = parseFloat(document.getElementById('uc-to').value);
+      const toSelect = document.getElementById('uc-to');
+      
+      const toLabel = toSelect.options[toSelect.selectedIndex].text.match(/\(([^)]+)\)/)[1];
+      const result = (val * fromFactor) / toFactor;
+      
+      let formattedResult = result;
+      if (result > 0 && (result < 1e-4 || result > 1e6)) {
+          formattedResult = result.toExponential(4);
+      } else {
+          formattedResult = Number(result.toFixed(6));
+      }
+      
+      document.getElementById('uc-result').innerText = formattedResult + ' ' + toLabel;
+  }
+
+  window.addEventListener('DOMContentLoaded', updateUCUnits);
 
  function updateSimColors() {
     if(!isTitrationValid) return;
