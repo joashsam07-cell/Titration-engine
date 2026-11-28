@@ -23,16 +23,13 @@ An advanced, browser-based analytical chemistry engine and visual simulation too
 * **Derivative Analysis:** Calculates and graphs 1st ($dY/dV$) and 2nd ($d^2Y/dV^2$) numerical derivatives to precisely isolate equivalence point inflection zones[cite: 2].
 * **Dynamic Viewport:** Includes X and Y-axis zoom sliders to inspect exact transition ranges[cite: 2].
 
-### 3. Precipitation Titration Visualiser 💧
-* Simulates and calculates precipitation titrations using **Mohr's**, **Volhard's**, and **Modified Volhard's (Back-Titration)** methods[cite: 2].
-* Plots pAg (Silver Ion) or pX (Halide Ion) curves based on exact Solubility Product Constants (Ksp)[cite: 2].
 
-### 4. Reagent Preparation Calculator ⚖️
+### 3. Reagent Preparation Calculator ⚖️
 * Generates precise step-by-step recipes to prepare chemical standard solutions[cite: 2].
 * Supports starting from solid/pure powders (weighing), liquid stock solutions (dilution using $C_1V_1 = C_2V_2$), and percentage (% w/v) preparations[cite: 2].
 
-### 5. Built-in Utilities
-* **Floating Scientific Calculator:** A zero-lag, embedded scientific calculator with trigonometric and logarithmic functions built directly into the UI[cite: 2].
+### 4. Built-in Utilities
+* **Sidebar Scientific Calculator:** A zero-lag, embedded scientific calculator with trigonometric and logarithmic functions built directly into the UI[cite: 2].
 * **PDF Reporting:** Generates shareable summary PDF reports directly from the browser[cite: 2].
 * **Session Persistence:** Automatically saves tabular readings and inputs to browser `localStorage` to prevent data loss upon refreshing[cite: 2].
 
