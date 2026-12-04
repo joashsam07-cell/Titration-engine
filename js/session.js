@@ -41,6 +41,7 @@
       if(state.inputs) {
         Object.keys(state.inputs).forEach(id => {
           const el = document.getElementById(id);
+          if (id === 'customIndicator') savedIndicatorChoice = state.inputs[id];
           if (el && !id.startsWith('precip')) el.value = state.inputs[id];
         });
       }
