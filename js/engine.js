@@ -2,44 +2,60 @@
 
   
   /*HELPERS_START*/
-  function polyAlphaSum(pH, pKas) {            // average charge number sum(i*alpha_i)
-    const h = Math.pow(10, -pH);
+  function polyAlphaSum(pH, pKas) {            // average charge number sum(i*alpha_i), kept for tests / external use
+    return polyAlphaH(Math.pow(10, -pH), pKas.map(function (p) { return Math.pow(10, -p); }));
+  }
+  function polyAlphaH(h, Ka) {                  // same, from [H+] and precomputed Ka values (fast path)
     let prod = 1, sumT = 1, sumI = 0;
-    for (let i = 0; i < pKas.length; i++) {
-      prod *= Math.pow(10, -pKas[i]) / h;
-      sumT += prod; sumI += (i + 1) * prod;
-    }
+    for (let i = 0; i < Ka.length; i++) { prod *= Ka[i] / h; sumT += prod; sumI += (i + 1) * prod; }
     return sumI / sumT;
   }
 
-  function solvePH(fn) {                       // bisection: fn decreases with pH
+  function solvePH(fn) {                       // bisection on pH (fn receives pH, must decrease with pH)
     let lo = -1, hi = 15;
-    for (let i = 0; i < 60; i++) {
+    for (let i = 0; i < 44; i++) {
       const mid = (lo + hi) / 2;
       if (fn(mid) > 0) lo = mid; else hi = mid;
     }
     return Math.max(0, Math.min(14, (lo + hi) / 2));
   }
 
+  /* Exact charge-balance pH for ANY acid-base pair: strong or weak, mono- or polyprotic, on either side.
+       h + (strong-base cations) + (protons held by base species) = OH + (strong-acid anions) + (charge carried by acid species)
+     Acid species H_mA   (pKas = Ka1..Kam):  carries charge  C * S(pH)
+     Base species A^m-   (pKas of its conjugate acids): holds C * (m - S(pH)) protons
+     A strong acid or base contributes its normality directly.  Returns null only if a reagent cannot be classified. */
   function polyProticPH(v, N1, N2, V1, bData, fData) {
     const Vt = V1 + v, Kw = 1e-14;
-    const bT = bData.acidBaseType, fT = fData.acidBaseType;
-    // A) polyprotic acid in flask, strong base titrant
-    if (fData.pKas && !fData.baseSpecies && bT === 'SB') {
-      const n = fData.mw / fData.eq, Cs = (N1 / n) * V1 / Vt, Cb = N2 * v / Vt;
-      return solvePH(pH => { const h = Math.pow(10, -pH); return Cb + h - Kw / h - Cs * polyAlphaSum(pH, fData.pKas); });
-    }
-    // B) polyprotic base (e.g. carbonate) in flask, strong acid titrant
-    if (fData.pKas && fData.baseSpecies && bT === 'SA') {
-      const m = fData.pKas.length, n = fData.mw / fData.eq, Cs = (N1 / n) * V1 / Vt, Ca = N2 * v / Vt;
-      return solvePH(pH => { const h = Math.pow(10, -pH); return m * Cs + h - Kw / h - Ca - Cs * polyAlphaSum(pH, fData.pKas); });
-    }
-    // C) polyprotic acid titrant into strong base in flask
-    if (bData.pKas && !bData.baseSpecies && fT === 'SB') {
-      const n = bData.mw / bData.eq, Na = N1 * V1 / Vt, Ct = (N2 / n) * v / Vt;
-      return solvePH(pH => { const h = Math.pow(10, -pH); return Na + h - Kw / h - Ct * polyAlphaSum(pH, bData.pKas); });
-    }
-    return null;
+    const pKasOf = function (d) {
+      if (d.pKas) return d.pKas;
+      // a single pKa with n-factor > 1: every one of the n protons is assumed to have that same pKa
+      const rep = function (pk) { const n = Math.max(1, Math.round(d.mw / d.eq)), arr = []; for (let i = 0; i < n; i++) arr.push(pk); return arr; };
+      if (d.acidBaseType === 'WA' && typeof d.pKa === 'number') return rep(d.pKa);
+      if (d.acidBaseType === 'WB' && typeof d.pKb === 'number') return rep(14 - d.pKb);
+      return null;
+    };
+    const species = function (d, Neq, vol) {
+      const t = d.acidBaseType, eqConc = Neq * vol / Vt;          // equivalents per litre after mixing
+      if (t === 'SA') return { kind: 'sa', c: eqConc };
+      if (t === 'SB') return { kind: 'sb', c: eqConc };
+      const pk = pKasOf(d);
+      if (!pk) return null;
+      return { kind: (d.baseSpecies || t === 'WB') ? 'base' : 'acid', c: eqConc / Math.max(1, d.mw / d.eq), Ka: pk.map(function (p) { return Math.pow(10, -p); }), m: pk.length };
+    };
+    const F = species(fData, N1, V1), T = species(bData, N2, v);
+    if (!F || !T) return null;
+    return solvePH(function (pH) {
+      const h = Math.pow(10, -pH);
+      let f = h - Kw / h;
+      [F, T].forEach(function (p) {
+        if (p.kind === 'sb') f += p.c;
+        else if (p.kind === 'sa') f -= p.c;
+        else if (p.kind === 'acid') f -= p.c * polyAlphaH(h, p.Ka);
+        else f += p.c * (p.m - polyAlphaH(h, p.Ka));
+      });
+      return f;
+    });
   }
 
   function getRedoxCouple(key, isBurette) {
@@ -188,39 +204,90 @@
     else monitor.innerText = `--`;
   }
 
-  function getIndicatorColor(indicator, pH) {
-      if (indicator === 'phenolphthalein') {
-          if (pH < 8.2) return '#e2e8f0'; // Colorless
-          if (pH > 10.0) return '#f472b6'; // Pink
-          return '#fbcfe8'; // Mid transition
-      }
-      if (indicator === 'methyl_orange') {
-          if (pH < 3.1) return '#ef4444'; // Red
-          if (pH > 4.4) return '#facc15'; // Yellow
-          return '#f97316'; // Orange
-      }
-      if (indicator === 'bromothymol_blue') {
-          if (pH < 6.0) return '#facc15'; // Yellow
-          if (pH > 7.6) return '#3b82f6'; // Blue
-          return '#22c55e'; // Green
-      }
-      if (indicator === 'methyl_red') {
-          if (pH < 4.4) return '#ef4444'; // Red
-          if (pH > 6.2) return '#facc15'; // Yellow
-          return '#f97316'; // Orange
-      }
-      if (indicator === 'crystal_violet') {
-          if (pH < 0.5) return '#eab308'; // Yellow
-          if (pH > 2.0) return '#6b21a8'; // Violet
-          return '#8b5cf6'; // Blue-violet mid
-      }
-      return '#e2e8f0';
+  /* Which kind of titration is this?  Decides which indicators are offered. */
+  function getTitrationFamily(bKey, fKey) {
+    const b = buretteDb[bKey], f = flaskDb[fKey];
+    if (!b || !f) return null;
+    if (bKey === 'hclo4') return 'nonaq';
+    if (b.acidBaseType && f.acidBaseType) return 'acidbase';
+    const bc = reagentClass(bKey, true);
+    if (bc === 'complex') return 'complex';
+    if (bc === 'redox') return (bKey === 'i2' || bKey === 'na2s2o3' || fKey === 'i2_flask' || fKey === 'kbro3') ? 'iodo' : 'redox';
+    return null;
+  }
+
+  /* Colour of an indicator at the measured value Y (pH, potential in V, or pM). */
+  function getIndicatorColor(indicator, Y) {
+    const ind = indicatorLibrary[indicator];
+    if (!ind) return '#e2e8f0';
+    if (ind.stops) {
+      for (let i = 0; i < ind.stops.length; i++) if (Y < ind.stops[i][0]) return ind.stops[i][1];
+      return ind.stops[ind.stops.length - 1][1];
+    }
+    const r = ind.colorRange || ind.range;
+    if (Y < r[0]) return ind.colors[0];
+    if (Y > r[1]) return ind.colors[2];
+    return ind.colors[1];
+  }
+
+  /* The user's chosen indicator, but only if it belongs to the current kind of titration. */
+  function getActiveIndicator() {
+    if (!globalSelectedIndicator || globalSelectedIndicator === 'auto') return null;
+    const ind = indicatorLibrary[globalSelectedIndicator];
+    if (!ind) return null;
+    const fam = getTitrationFamily(document.getElementById('buretteChem').value, document.getElementById('flaskChem').value);
+    return ind.family === fam ? globalSelectedIndicator : null;
   }
 
   function applyIndicatorColor(flaskLiq, current_Y, eqVolume, isAcidBase, startColor, endColor) {
-      if (globalSelectedIndicator === 'auto' || !isAcidBase) {
+      const ind = getActiveIndicator();
+      if (!ind) {
           flaskLiq.setAttribute('fill', (simVol >= eqVolume) ? endColor : startColor);
           return;
       }
-      flaskLiq.setAttribute('fill', getIndicatorColor(globalSelectedIndicator, current_Y));
+      flaskLiq.setAttribute('fill', getIndicatorColor(ind, current_Y));
+  }
+
+  /* Everything needed to evaluate the current titration curve (null if inputs are incomplete). */
+  function getPairContext() {
+    const bKey = document.getElementById('buretteChem').value;
+    const fKey = document.getElementById('flaskChem').value;
+    if (!bKey || !fKey) return null;
+    const eqVol = getTheoreticalVeq();
+    if (eqVol === null || isNaN(eqVol) || eqVol <= 0) return null;
+    const bData = buretteDb[bKey], fData = flaskDb[fKey];
+    const V1 = parseFloat(document.getElementById('pipettedVol').value) || 10.0;
+    const N2 = (buretteInputMode === 'molarity')
+      ? (parseFloat(document.getElementById('buretteMolarity').value) || 0.1) * (bData.mw / bData.eq)
+      : (parseFloat(document.getElementById('buretteNormality').value) || 0.1);
+    const N1 = (eqVol * N2) / V1;
+    const isBaseTitrant = bData.acidBaseType === 'SB' || bData.acidBaseType === 'WB';
+    const isAcidBase = !!(bData.acidBaseType && fData.acidBaseType);
+    const isRedox = bData.type.includes('Redox') || bData.type.includes('Oxidizing') || bData.type.includes('Cerimetric') || bData.type.includes('Iodimetric');
+    const isComplex = bData.type.includes('Complexometric');
+    return {
+      bKey: bKey, fKey: fKey, bData: bData, fData: fData, eqVol: eqVol, N1: N1, N2: N2, V1: V1,
+      isAcidBase: isAcidBase, isRedox: isRedox, isComplex: isComplex, isBaseTitrant: isBaseTitrant,
+      y: function (v) { return getGlobalSimpH(v, eqVol, N1, N2, V1, bKey, fKey, bData, fData, isAcidBase, isRedox, isComplex, isBaseTitrant); }
+    };
+  }
+
+  /* Where would this indicator change colour, and how far is that from the true equivalence point?
+     c = { eqVol, y(v) } (monotonic curve).  Returns { reachable, vEnd, errPct }. */
+  function estimateEndpointError(indKey, c) {
+    const ind = indicatorLibrary[indKey];
+    if (!ind) return { reachable: false };
+    const yMid = (ind.range[0] + ind.range[1]) / 2;
+    let lo = c.eqVol * 0.3, hi = c.eqVol * 1.7;
+    let flo = c.y(lo) - yMid, fhi = c.y(hi) - yMid;
+    if (flo * fhi > 0) {
+      const rising = c.y(hi) > c.y(lo);
+      return { reachable: false, early: (rising && flo > 0) || (!rising && flo < 0) };   // early = changes before 30 % of the titrant is added
+    }
+    for (let i = 0; i < 60; i++) {
+      const mid = (lo + hi) / 2, fm = c.y(mid) - yMid;
+      if (flo * fm <= 0) { hi = mid; fhi = fm; } else { lo = mid; flo = fm; }
+    }
+    const vEnd = (lo + hi) / 2;
+    return { reachable: true, vEnd: vEnd, errPct: (vEnd - c.eqVol) / c.eqVol * 100 };
   }
