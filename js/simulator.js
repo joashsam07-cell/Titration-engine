@@ -22,22 +22,13 @@
     
     if (simVol === 0.0 && config) {
       let startColor = config.colors[0];
-      
-      const bData = buretteDb[bKey];
-      const fData = flaskDb[fKey];
-      const isAcidBase = bData.acidBaseType && fData.acidBaseType;
 
-      if (globalSelectedIndicator !== 'auto' && isAcidBase) {
-          const eqVolume = getTheoreticalVeq() || 10.0;
-          const V1 = parseFloat(document.getElementById('pipettedVol').value) || 10.0;
-          const N2 = (buretteInputMode === 'molarity') ? (parseFloat(document.getElementById('buretteMolarity').value) || 0.1) * (bData.mw / bData.eq) : (parseFloat(document.getElementById('buretteNormality').value) || 0.1);
-          const N1 = (eqVolume * N2) / V1;
-          const isBaseTitrant = bData.acidBaseType === 'SB' || bData.acidBaseType === 'WB';
-          
-          let start_Y = getGlobalSimpH(0, eqVolume, N1, N2, V1, bKey, fKey, bData, fData, isAcidBase, false, false, isBaseTitrant);
-          startColor = getIndicatorColor(globalSelectedIndicator, start_Y);
+      const activeInd = getActiveIndicator();
+      if (activeInd) {
+        const pc = getPairContext();
+        if (pc) startColor = getIndicatorColor(activeInd, pc.y(0));
       }
-      
+
       document.getElementById('simFlaskLiquid').setAttribute('fill', startColor);
     }
   }
@@ -202,6 +193,7 @@
     const btns = document.querySelectorAll('#simContainer .sim-controls button:not(.reset)');
     
     validatePair();
+    if (typeof refreshChartIfVisible === "function") refreshChartIfVisible();
 
     if (mode === 'unknown') {
       simFreezeBanner.style.display = 'block';
