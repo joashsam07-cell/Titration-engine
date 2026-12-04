@@ -1,12 +1,76 @@
 /* chem.js - chemical databases & configuration data (loaded before app.js) */
 
 const indicatorLibrary = {
-    phenolphthalein: { name: 'Phenolphthalein', text: 'Phenolphthalein (Colourless to Pink) [pH 8.2-10.0]' },
-    methyl_orange: { name: 'Methyl Orange', text: 'Methyl Orange (Red to Yellow) [pH 3.1-4.4]' },
-    bromothymol_blue: { name: 'Bromothymol Blue', text: 'Bromothymol Blue (Yellow to Blue) [pH 6.0-7.6]' },
-    methyl_red: { name: 'Methyl Red', text: 'Methyl Red (Red to Yellow) [pH 4.4-6.2]' },
-    crystal_violet: { name: 'Crystal Violet', text: 'Crystal Violet (Yellow to Violet) [pH 0.0-2.0]' }
+    /* ---- Acid-base (colour follows pH) ---- */
+    phenolphthalein: { family: 'acidbase', unit: 'pH', name: 'Phenolphthalein', range: [8.2, 10.0], colors: ['#e2e8f0', '#fbcfe8', '#f472b6'],
+      label: 'Phenolphthalein (pH 8.2 - 10.0 | Colourless ➔ Pink)', text: 'Phenolphthalein (Colourless to Pink) [pH 8.2-10.0]' },
+    methyl_orange: { family: 'acidbase', unit: 'pH', name: 'Methyl Orange', range: [3.1, 4.4], colors: ['#ef4444', '#f97316', '#facc15'],
+      label: 'Methyl Orange (pH 3.1 - 4.4 | Red ➔ Yellow)', text: 'Methyl Orange (Red to Yellow) [pH 3.1-4.4]' },
+    bromothymol_blue: { family: 'acidbase', unit: 'pH', name: 'Bromothymol Blue', range: [6.0, 7.6], colors: ['#facc15', '#22c55e', '#3b82f6'],
+      label: 'Bromothymol Blue (pH 6.0 - 7.6 | Yellow ➔ Blue)', text: 'Bromothymol Blue (Yellow to Blue) [pH 6.0-7.6]' },
+    methyl_red: { family: 'acidbase', unit: 'pH', name: 'Methyl Red', range: [4.4, 6.2], colors: ['#ef4444', '#f97316', '#facc15'],
+      label: 'Methyl Red (pH 4.4 - 6.2 | Red ➔ Yellow)', text: 'Methyl Red (Red to Yellow) [pH 4.4-6.2]' },
+    crystal_violet: { family: 'acidbase', unit: 'pH', name: 'Crystal Violet', range: [0.0, 2.0], colorRange: [0.5, 2.0], colors: ['#eab308', '#8b5cf6', '#6b21a8'],
+      label: 'Crystal Violet (pH 0.0 - 2.0 | Yellow ➔ Violet)', text: 'Crystal Violet (Yellow to Violet) [pH 0.0-2.0]' },
+    bromophenol_blue: { family: 'acidbase', unit: 'pH', name: 'Bromophenol Blue', range: [3.0, 4.6], colors: ['#facc15', '#4ade80', '#3b82f6'],
+      label: 'Bromophenol Blue (pH 3.0 - 4.6 | Yellow ➔ Blue)', text: 'Bromophenol Blue (Yellow to Blue) [pH 3.0-4.6]' },
+    bromocresol_green: { family: 'acidbase', unit: 'pH', name: 'Bromocresol Green', range: [3.8, 5.4], colors: ['#facc15', '#4ade80', '#3b82f6'],
+      label: 'Bromocresol Green (pH 3.8 - 5.4 | Yellow ➔ Blue)', text: 'Bromocresol Green (Yellow to Blue) [pH 3.8-5.4]' },
+    litmus: { family: 'acidbase', unit: 'pH', name: 'Litmus', range: [5.0, 8.0], colors: ['#ef4444', '#a855f7', '#3b82f6'],
+      label: 'Litmus (pH 5.0 - 8.0 | Red ➔ Blue)', text: 'Litmus (Red to Blue) [pH 5.0-8.0]' },
+    phenol_red: { family: 'acidbase', unit: 'pH', name: 'Phenol Red', range: [6.8, 8.4], colors: ['#facc15', '#fb923c', '#dc2626'],
+      label: 'Phenol Red (pH 6.8 - 8.4 | Yellow ➔ Red)', text: 'Phenol Red (Yellow to Red) [pH 6.8-8.4]' },
+    thymol_blue: { family: 'acidbase', unit: 'pH', name: 'Thymol Blue', range: [8.0, 9.6], colors: ['#facc15', '#84cc16', '#2563eb'],
+      label: 'Thymol Blue, basic range (pH 8.0 - 9.6 | Yellow ➔ Blue)', text: 'Thymol Blue, second transition (Yellow to Blue) [pH 8.0-9.6]' },
+    thymolphthalein: { family: 'acidbase', unit: 'pH', name: 'Thymolphthalein', range: [9.3, 10.5], colors: ['#e2e8f0', '#bfdbfe', '#2563eb'],
+      label: 'Thymolphthalein (pH 9.3 - 10.5 | Colourless ➔ Blue)', text: 'Thymolphthalein (Colourless to Blue) [pH 9.3-10.5]' },
+    alizarin_yellow_r: { family: 'acidbase', unit: 'pH', name: 'Alizarin Yellow R', range: [10.1, 12.0], colors: ['#facc15', '#f97316', '#dc2626'],
+      label: 'Alizarin Yellow R (pH 10.1 - 12.0 | Yellow ➔ Red)', text: 'Alizarin Yellow R (Yellow to Red) [pH 10.1-12.0]' },
+
+    /* ---- Redox (colour follows the electrode potential, in volts) ---- */
+    ferroin: { family: 'redox', unit: 'V', name: 'Ferroin', match: ['ferroin'], range: [1.00, 1.12], colors: ['#dc2626', '#c4b5fd', '#93c5fd'],
+      label: 'Ferroin (E° ≈ 1.06 V | Red ➔ Pale Blue)', text: 'Ferroin (Red to Pale Blue) [E° ≈ 1.06 V; transition 1.00-1.12 V]' },
+    n_phenylanthranilic: { family: 'redox', unit: 'V', name: 'N-Phenylanthranilic Acid', range: [1.04, 1.12], colors: ['#e2e8f0', '#f9a8d4', '#be185d'],
+      label: 'N-Phenylanthranilic Acid (E° ≈ 1.08 V | Colourless ➔ Purple-Red)', text: 'N-Phenylanthranilic Acid (Colourless to Purple-Red) [E° ≈ 1.08 V]' },
+    diphenylamine_sulfonate: { family: 'redox', unit: 'V', name: 'Diphenylamine Sulphonate', range: [0.82, 0.88], colors: ['#e2e8f0', '#c084fc', '#a21caf'],
+      label: 'Diphenylamine Sulphonate (E° ≈ 0.85 V | Colourless ➔ Red-Violet)', text: 'Diphenylamine Sulphonate (Colourless to Red-Violet) [E° ≈ 0.85 V]' },
+    diphenylamine: { family: 'redox', unit: 'V', name: 'Diphenylamine', range: [0.73, 0.79], colors: ['#e2e8f0', '#a78bfa', '#6d28d9'],
+      label: 'Diphenylamine (E° ≈ 0.76 V | Colourless ➔ Violet)', text: 'Diphenylamine (Colourless to Violet) [E° ≈ 0.76 V]' },
+    methylene_blue_redox: { family: 'redox', unit: 'V', name: 'Methylene Blue', range: [0.50, 0.56], colors: ['#e2e8f0', '#93c5fd', '#2563eb'],
+      label: 'Methylene Blue (E° ≈ 0.53 V | Colourless ➔ Blue)', text: 'Methylene Blue as redox indicator (Colourless to Blue) [E° ≈ 0.53 V]' },
+
+    /* ---- Metallochromic (complexometry; colour follows pM; transition ranges are illustrative) ---- */
+    ebt: { family: 'complex', unit: 'pM', name: 'Eriochrome Black T (EBT)', match: ['eriochrome black', 'mordant black', 'ebt'], range: [6.5, 8.0], colors: ['#9f1239', '#7e22ce', '#2563eb'],
+      label: 'Eriochrome Black T (pH 10 | Wine-Red ➔ Blue)', text: 'Eriochrome Black T (Wine-Red to Blue) [pH 10 buffer; illustrative pM transition 6.5-8.0]' },
+    calmagite: { family: 'complex', unit: 'pM', name: 'Calmagite', range: [7.0, 8.5], colors: ['#9f1239', '#7e22ce', '#2563eb'],
+      label: 'Calmagite (pH 10 | Wine-Red ➔ Blue)', text: 'Calmagite (Wine-Red to Blue) [pH 10 buffer; illustrative pM transition 7.0-8.5]' },
+    calcon: { family: 'complex', unit: 'pM', name: 'Calcon', range: [6.0, 7.5], colors: ['#9f1239', '#7e22ce', '#2563eb'],
+      label: 'Calcon (pH 12-13, Ca²⁺ | Wine-Red ➔ Blue)', text: 'Calcon (Wine-Red to Blue) [pH 12-13; illustrative pM transition 6.0-7.5]' },
+    murexide: { family: 'complex', unit: 'pM', name: 'Murexide', range: [4.0, 5.0], colors: ['#f472b6', '#a855f7', '#7c3aed'],
+      label: 'Murexide (pH 11-12, Ca²⁺ | Pink ➔ Violet)', text: 'Murexide (Pink to Violet) [pH 11-12; illustrative pM transition 4.0-5.0]' },
+    xylenol_orange: { family: 'complex', unit: 'pM', name: 'Xylenol Orange', range: [5.5, 7.0], colors: ['#be185d', '#f59e0b', '#fde047'],
+      label: 'Xylenol Orange (pH 5-6 | Red-Violet ➔ Yellow)', text: 'Xylenol Orange (Red-Violet to Yellow) [pH 5-6; illustrative pM transition 5.5-7.0]' },
+    pan: { family: 'complex', unit: 'pM', name: 'PAN', range: [5.0, 6.5], colors: ['#dc2626', '#f59e0b', '#facc15'],
+      label: 'PAN (pH 4-6, Cu²⁺ | Red ➔ Yellow)', text: 'PAN (Red to Yellow) [pH 4-6; illustrative pM transition 5.0-6.5]' },
+
+    /* ---- Iodometry / Iodimetry (colour follows the potential: iodine present at higher E) ---- */
+    starch: { family: 'iodo', unit: 'V', name: 'Starch', match: ['starch'], range: [0.30, 0.34], colors: ['#e2e8f0', '#64748b', '#1e1b4b'],
+      label: 'Starch (with iodine | Colourless ➔ Blue-Black)', text: 'Starch (Colourless to Blue-Black when iodine is present)' },
+    iodine_self: { family: 'iodo', unit: 'V', name: 'Iodine (self-indicator)', range: [0.30, 0.36], colors: ['#e2e8f0', '#fde68a', '#b45309'],
+      label: 'No indicator – iodine colour (Colourless ➔ Yellow-Brown)', text: 'Iodine acts as its own indicator (Colourless to Yellow-Brown); the end point is hard to see without starch' },
+
+    /* ---- Non-aqueous (HClO4 in glacial acetic acid; apparent-pH scale of this model) ---- */
+    crystal_violet_nonaq: { family: 'nonaq', unit: 'pH*', name: 'Crystal Violet (non-aqueous)', match: ['crystal violet'], range: [2.3, 3.2],
+      stops: [[2.3, '#a3b818'], [3.2, '#14b8a6'], [4.2, '#3b82f6'], [Infinity, '#6b21a8']],
+      label: 'Crystal Violet in glacial acetic acid (Violet ➔ Blue ➔ Blue-Green ➔ Yellow-Green)', text: 'Crystal Violet, 0.5 % in glacial acetic acid (Violet to Blue to Blue-Green to Yellow-Green); end point = blue-green' },
+    oracet_blue_b: { family: 'nonaq', unit: 'pH*', name: 'Oracet Blue B', range: [2.4, 3.4], colors: ['#ec4899', '#a855f7', '#2563eb'],
+      label: 'Oracet Blue B (Blue ➔ Pink)', text: 'Oracet Blue B in glacial acetic acid (Blue to Pink at the end point)' },
+    naphtholbenzein: { family: 'nonaq', unit: 'pH*', name: 'Naphtholbenzein', range: [2.2, 3.2], colors: ['#d97706', '#a3b818', '#15803d'],
+      label: 'Naphtholbenzein (Green ➔ Yellow-Orange)', text: 'Naphtholbenzein in glacial acetic acid (Green to Yellow-Orange at the end point)' },
+    quinaldine_red: { family: 'nonaq', unit: 'pH*', name: 'Quinaldine Red', range: [1.9, 2.9], colors: ['#e2e8f0', '#f9a8d4', '#be185d'],
+      label: 'Quinaldine Red (Magenta-Red ➔ Colourless)', text: 'Quinaldine Red in glacial acetic acid (Magenta-Red to Colourless at the end point)' }
   };
+
 
 const buretteDb = {
     acetic: { name: "Acetic Acid (CH3COOH)", mw: 60.05, eq: 60.05, state: "Clear liquid solution", structure: "CH3-COOH", type: "Weak Acid Titrant", acidBaseType: "WA", pKa: 4.76, mp: "16.6 °C", bp: "117.9 °C", solubility: "Miscible in all proportions with H2O", color: "#93c5fd", indicator: "Phenolphthalein" },
