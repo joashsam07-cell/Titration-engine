@@ -884,3 +884,31 @@
 .custom-reagent-box { background:#f5f3ff; border:1px solid #c4b5fd; border-radius:8px; padding:10px 12px; margin:8px 0 12px; }
 .custom-reagent-box input[type="text"] { width:100%; box-sizing:border-box; }
 .custom-note { font-size:0.8rem; color:#5b21b6; margin-top:4px; }
+
+/* ===== Interactive chart ===== */
+.chart-row { text-align:center; margin-bottom:8px; }
+.chart-deriv { background:#e0f2fe; padding:6px; border-radius:6px; }
+.chart-row-title { font-size:0.85rem; font-weight:bold; margin-right:8px; }
+.chart-radio { display:inline-flex !important; font-size:0.85rem; margin-right:10px; }
+.chart-note { background:#fef2f2; color:#991b1b; border:1px solid #fecaca; border-radius:6px; padding:6px 8px; font-size:0.85rem; margin-bottom:8px; text-align:center; }
+.chart-wrap { background:#fff; border:1px solid var(--border); border-radius:8px; padding:6px; margin-top:6px; }
+.chart-toolbar { display:flex; flex-wrap:wrap; gap:4px; justify-content:center; margin-bottom:6px; }
+.chart-btn { border:1px solid #cbd5e1; background:#f1f5f9; color:#1e293b; border-radius:6px; padding:4px 8px; font-size:0.8rem; cursor:pointer; line-height:1.2; }
+.chart-btn:hover { background:#e0e7ff; border-color:#818cf8; }
+.chart-btn:active { transform:scale(0.96); }
+.chart-canvas-box { position:relative; width:100%; overflow:hidden; border-radius:6px; }
+.chart-canvas-box canvas { display:block; background:#fff; cursor:crosshair; outline:none; max-width:100%; }
+.chart-canvas-box canvas:focus-visible { box-shadow:0 0 0 2px #818cf8; }
+.chart-hint { font-size:0.72rem; color:#64748b; text-align:center; margin-top:4px; line-height:1.4; }
+.chart-scale { margin-top:8px; text-align:left; font-size:0.85rem; }
+.chart-scale summary { cursor:pointer; font-weight:bold; color:#1e3a8a; }
+.chart-scale-grid { display:grid; grid-template-columns:1fr 1fr; gap:6px 10px; margin:8px 0; }
+.chart-scale-grid label { display:flex; flex-direction:column; font-size:0.78rem; color:#475569; }
+.chart-scale-grid input { width:100%; box-sizing:border-box; padding:4px 6px; }
+.chart-opts { display:flex; flex-wrap:wrap; gap:6px 14px; font-size:0.82rem; }
+.chart-opts label { display:inline-flex; align-items:center; gap:4px; }
+.chart-wrap.chart-expanded { position:fixed; inset:0; z-index:9998; border-radius:0; padding:10px; display:flex; flex-direction:column; border:none; }
+.chart-wrap.chart-expanded .chart-canvas-box { flex:1; min-height:0; }
+@media print {
+  .chart-toolbar, .chart-hint, .chart-scale, #plotModeBox, .chart-deriv { display:none !important; }
+}
