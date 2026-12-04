@@ -167,7 +167,7 @@
       <div class="form-group" id="tour-target-burette">
         <label for="buretteChem">Select Reagent:</label>
         <div class="input-with-bulb">
-          <select id="buretteChem" onchange="updateBuretteInfo(); validatePair(true);">
+          <select id="buretteChem" onchange="updateBuretteInfo(); validatePair(true); refreshChartIfVisible();">
             <option value="" disabled selected>-- Select Titrant --</option>
             <optgroup label="Redox Titrations">
               <option value="ceric">Ceric Ammonium Sulphate (Cerimetry)</option>
@@ -237,7 +237,7 @@
             <select id="customBOx" onchange="onCustomChange('burette', true)"><option value="ox">Oxidant</option><option value="red">Reductant</option></select></div>
         </div>
         <div class="form-group" id="customBKWrap" style="display:none;"><label for="customBlogK">log K (conditional formation constant, 1:1 complex):</label><input type="number" id="customBlogK" value="11" step="0.1" oninput="onCustomChange('burette')"></div>
-        <div class="custom-note">Equivalent weight = MW ÷ n-factor. Acid/base/redox/complexometry types can only be paired with the same type; weak-acid/base pKa/pKb values give an accurate curve and equivalence-point pH.</div>
+        <div class="custom-note">Equivalent weight = MW ÷ n-factor. Acid/base/redox/complexometry types can only be paired with the same type; weak-acid/base pKa/pKb values give an accurate curve and equivalence-point pH. With an n-factor above 1, every proton is assumed to have the same pKa/pKb.</div>
       </div>
       <div class="chem-info-card" id="buretteInfoCard"></div>
 
@@ -262,7 +262,7 @@
       <div class="form-group" id="tour-target-flask">
         <label for="flaskChem">Select Chemical / Sample:</label>
         <div class="input-with-bulb">
-          <select id="flaskChem" onchange="updateFlaskInfo(); validatePair(true);">
+          <select id="flaskChem" onchange="updateFlaskInfo(); validatePair(true); refreshChartIfVisible();">
             <option value="" disabled selected>-- Select Sample --</option>
             <optgroup label="Redox Titrations">
               <option value="feso4">Ferrous Sulphate (FeSO4)</option>
@@ -333,7 +333,7 @@
             <select id="customFOx" onchange="onCustomChange('flask', true)"><option value="ox">Oxidant</option><option value="red">Reductant</option></select></div>
         </div>
         <div class="form-group" id="customFKWrap" style="display:none;"><label for="customFlogK">log K (conditional formation constant, 1:1 complex):</label><input type="number" id="customFlogK" value="11" step="0.1" oninput="onCustomChange('flask')"></div>
-        <div class="custom-note">Equivalent weight = MW ÷ n-factor. Acid/base/redox/complexometry types can only be paired with the same type; weak-acid/base pKa/pKb values give an accurate curve and equivalence-point pH.</div>
+        <div class="custom-note">Equivalent weight = MW ÷ n-factor. Acid/base/redox/complexometry types can only be paired with the same type; weak-acid/base pKa/pKb values give an accurate curve and equivalence-point pH. With an n-factor above 1, every proton is assumed to have the same pKa/pKb.</div>
       </div>
       <div class="chem-info-card" id="flaskInfoCard"></div>
 
@@ -398,11 +398,6 @@
             <label for="customIndicator">Select Reaction Indicator (For Experimentation):</label>
             <select id="customIndicator" onchange="updateCustomIndicator()">
                 <option value="auto" selected>Recommended Indicator (Auto-selected)</option>
-                <option value="phenolphthalein">Phenolphthalein (pH 8.2 - 10.0 | Colourless ➔ Pink)</option>
-                <option value="methyl_orange">Methyl Orange (pH 3.1 - 4.4 | Red ➔ Yellow)</option>
-                <option value="bromothymol_blue">Bromothymol Blue (pH 6.0 - 7.6 | Yellow ➔ Blue)</option>
-                <option value="methyl_red">Methyl Red (pH 4.4 - 6.2 | Red ➔ Yellow)</option>
-                <option value="crystal_violet">Crystal Violet (pH 0.0 - 2.0 | Yellow ➔ Violet)</option>
             </select>
             <div id="indicatorDisplayInfo" style="margin-top: 8px; font-size: 0.85rem; color: #0369a1; font-weight: bold;"></div>
         </div>
@@ -526,27 +521,49 @@
 
         <div class="form-group" style="margin-top: 15px; text-align: center;">
           <label style="text-align: left; display: block; margin-bottom: 8px;">Titration Curve & Equivalence Point:</label>
-          
-          <div class="form-group" style="text-align: center; margin-bottom: 10px;">
-            <label class="radio-label" style="display:inline-flex; font-size:0.85rem; margin-right:10px;"><input type="radio" name="plotMode" value="both" checked onchange="drawTitrationCurveOnCanvas('reportCanvas', 'reportGraphInfo')"> Show Both</label>
-            <label class="radio-label" style="display:inline-flex; font-size:0.85rem; margin-right:10px;"><input type="radio" name="plotMode" value="experimental" onchange="drawTitrationCurveOnCanvas('reportCanvas', 'reportGraphInfo')"> Experimental Only</label>
-            <label class="radio-label" style="display:inline-flex; font-size:0.85rem;"><input type="radio" name="plotMode" value="theoretical" onchange="drawTitrationCurveOnCanvas('reportCanvas', 'reportGraphInfo')"> Theoretical Only</label>
+
+          <div id="plotModeBox" class="chart-row">
+            <label class="radio-label chart-radio"><input type="radio" name="plotMode" value="both" checked onchange="drawTitrationCurveOnCanvas('reportCanvas', 'reportGraphInfo')"> Show Both</label>
+            <label class="radio-label chart-radio"><input type="radio" name="plotMode" value="experimental" onchange="drawTitrationCurveOnCanvas('reportCanvas', 'reportGraphInfo')"> Experimental Only</label>
+            <label class="radio-label chart-radio"><input type="radio" name="plotMode" value="theoretical" onchange="drawTitrationCurveOnCanvas('reportCanvas', 'reportGraphInfo')"> Theoretical Only</label>
           </div>
-          
-          <!-- NEW DERIVATIVE & ZOOM RADIO TOGGLE -->
-          <div class="form-group" style="text-align: center; margin-bottom: 10px; background:#e0f2fe; padding:5px; border-radius:5px;">
-            <span style="font-size:0.85rem; font-weight:bold; margin-right:10px;">Graph Advanced Mode:</span>
-            <label class="radio-label" style="display:inline-flex; font-size:0.85rem; margin-right:10px;"><input type="radio" name="graphDerivative" value="none" checked onchange="document.querySelector('input[name=\'sideGraphDeriv\'][value=\'none\']').checked=true; drawTitrationCurveOnCanvas('reportCanvas', 'reportGraphInfo')"> Standard Curve</label>
-            <label class="radio-label" style="display:inline-flex; font-size:0.85rem; margin-right:10px;"><input type="radio" name="graphDerivative" value="first" onchange="document.querySelector('input[name=\'sideGraphDeriv\'][value=\'first\']').checked=true; drawTitrationCurveOnCanvas('reportCanvas', 'reportGraphInfo')"> 1st Derivative</label>
-            <label class="radio-label" style="display:inline-flex; font-size:0.85rem;"><input type="radio" name="graphDerivative" value="second" onchange="document.querySelector('input[name=\'sideGraphDeriv\'][value=\'second\']').checked=true; drawTitrationCurveOnCanvas('reportCanvas', 'reportGraphInfo')"> 2nd Derivative</label>
-            
-            <br><br>
-            <span style="font-size:0.85rem; font-weight:bold; margin-right:10px;">Graph Zoom:</span>
-            <label style="font-size: 0.8rem; margin-right: 10px;">X-Axis: <input type="range" id="zoomX_report" min="1" max="10" value="1" step="0.1" oninput="drawTitrationCurveOnCanvas('reportCanvas', 'reportGraphInfo')" style="width:80px; vertical-align:middle;"></label>
-            <label style="font-size: 0.8rem;">Y-Axis: <input type="range" id="zoomY_report" min="1" max="10" value="1" step="0.1" oninput="drawTitrationCurveOnCanvas('reportCanvas', 'reportGraphInfo')" style="width:80px; vertical-align:middle;"></label>
+          <div id="plotModeNote" class="chart-note" style="display:none;">🔬 Unknown-concentration titration: only the <strong>experimental</strong> curve is plotted.</div>
+
+          <div class="chart-row chart-deriv">
+            <span class="chart-row-title">Graph Mode:</span>
+            <label class="radio-label chart-radio"><input type="radio" name="graphDerivative" value="none" checked onchange="drawTitrationCurveOnCanvas('reportCanvas', 'reportGraphInfo')"> Titration Curve</label>
+            <label class="radio-label chart-radio"><input type="radio" name="graphDerivative" value="first" onchange="drawTitrationCurveOnCanvas('reportCanvas', 'reportGraphInfo')"> 1st Derivative</label>
+            <label class="radio-label chart-radio"><input type="radio" name="graphDerivative" value="second" onchange="drawTitrationCurveOnCanvas('reportCanvas', 'reportGraphInfo')"> 2nd Derivative</label>
           </div>
 
-          <canvas id="reportCanvas" width="280" height="200" style="background: #f8fafc; border: 1px solid var(--border); border-radius: 6px; margin-top: 5px; box-shadow: inset 0 2px 5px rgba(0,0,0,0.03);"></canvas>
+          <div class="chart-wrap" id="reportCanvasWrap">
+            <div class="chart-toolbar">
+              <button type="button" class="chart-btn" title="Zoom in (both axes)" onclick="chartAction('reportCanvas','zoomIn')">＋</button><button type="button" class="chart-btn" title="Zoom out (both axes)" onclick="chartAction('reportCanvas','zoomOut')">－</button>
+              <button type="button" class="chart-btn" title="Zoom in X only" onclick="chartAction('reportCanvas','xIn')">↔＋</button><button type="button" class="chart-btn" title="Zoom out X only" onclick="chartAction('reportCanvas','xOut')">↔－</button>
+              <button type="button" class="chart-btn" title="Zoom in Y only" onclick="chartAction('reportCanvas','yIn')">↕＋</button><button type="button" class="chart-btn" title="Zoom out Y only" onclick="chartAction('reportCanvas','yOut')">↕－</button>
+              <button type="button" class="chart-btn" title="Scroll left" onclick="chartAction('reportCanvas','left')">◀</button><button type="button" class="chart-btn" title="Scroll right" onclick="chartAction('reportCanvas','right')">▶</button>
+              <button type="button" class="chart-btn" title="Zoom to the equivalence point" onclick="chartAction('reportCanvas','eq')">🎯 Eq. point</button><button type="button" class="chart-btn" title="Reset to auto-fit scale" onclick="chartAction('reportCanvas','reset')">⟲ Auto</button>
+              <button type="button" class="chart-btn" title="Download the graph as an image" onclick="chartAction('reportCanvas','png')">⬇ PNG</button><button type="button" class="chart-btn" title="Full-screen / exit full-screen" onclick="chartAction('reportCanvas','expand')">⛶ Expand</button>
+            </div>
+            <div class="chart-canvas-box"><canvas id="reportCanvas" tabindex="0"></canvas></div>
+            <div class="chart-hint">🖱️ Wheel = zoom (Shift = X only, Alt/Ctrl = Y only) · Drag = scroll · Double-click = reset · 📱 Pinch to zoom, tap for readout (use ⛶ Expand for full touch control)</div>
+          </div>
+
+          <details class="chart-scale">
+            <summary>⚙️ Scale &amp; display options</summary>
+            <div class="chart-scale-grid">
+              <label>X min (mL) <input type="number" step="any" id="reportCanvas_xmin" onchange="chartSetScale('reportCanvas')"></label>
+              <label>X max (mL) <input type="number" step="any" id="reportCanvas_xmax" onchange="chartSetScale('reportCanvas')"></label>
+              <label>Y min <input type="number" step="any" id="reportCanvas_ymin" onchange="chartSetScale('reportCanvas')"></label>
+              <label>Y max <input type="number" step="any" id="reportCanvas_ymax" onchange="chartSetScale('reportCanvas')"></label>
+            </div>
+            <div class="chart-opts">
+              <label><input type="checkbox" id="reportCanvas_optGrid" checked onchange="chartRender('reportCanvas')"> Grid</label>
+              <label><input type="checkbox" id="reportCanvas_optLabels" checked onchange="chartRender('reportCanvas')"> Equivalence labels</label>
+              <label><input type="checkbox" id="reportCanvas_optBand" checked onchange="chartRender('reportCanvas')"> Indicator range</label>
+              <label><input type="checkbox" id="reportCanvas_optWheel" checked> Wheel zoom</label>
+            </div>
+          </details>
           <div id="reportGraphInfo" style="font-size: 0.85rem; margin-top: 5px; color: #475569; text-align: left; line-height: 1.5;"></div>
         </div>
 
@@ -749,6 +766,29 @@
 </div>
 
 <!-- Old floating calculator widget removed, integrated into sidebar -->
+<script>
+/* Startup diagnostics: if any script fails to load or crashes, show exactly which one instead of a silent frozen page. */
+(function () {
+  function banner(msg) {
+    var b = document.getElementById('startupErrorBanner');
+    if (!b) {
+      b = document.createElement('div');
+      b.id = 'startupErrorBanner';
+      b.style.cssText = 'position:fixed;left:0;right:0;top:0;z-index:99999;background:#b91c1c;color:#fff;padding:10px 14px;font:14px/1.4 system-ui,sans-serif;box-shadow:0 2px 8px rgba(0,0,0,.4);';
+      document.body.appendChild(b);
+    }
+    var p = document.createElement('div'); p.textContent = msg; b.appendChild(p);
+  }
+  window.addEventListener('error', function (e) {
+    var t = e.target;
+    if (t && t.tagName === 'SCRIPT') {
+      banner('\u26A0 Could not load ' + (t.getAttribute('src') || 'a script') + '. Upload the whole "js" folder next to index.html, then hard-refresh (or clear site data / unregister the service worker).');
+    } else if (e.message && !/ResizeObserver loop/i.test(e.message) && !(e.message === 'Script error.' && !e.filename)) {
+      banner('\u26A0 Script error: ' + e.message + ' (' + String(e.filename || '').split('/').pop() + ':' + e.lineno + ')');
+    }
+  }, true);
+})();
+</script>
 <script src="chem.js"></script>
 <script src="js/state.js"></script>
 <script src="js/session.js"></script>
@@ -767,3 +807,4 @@
 
 </body>
 </html>
+
