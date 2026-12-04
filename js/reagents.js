@@ -91,18 +91,61 @@
     if (roleChanged) resetSim();
   }
 
+  const INDICATOR_FAMILY_NAMES = {
+    acidbase: 'Acid–Base', redox: 'Redox', complex: 'Metallochromic (Complexometric)',
+    iodo: 'Iodometric / Iodimetric', nonaq: 'Non-Aqueous'
+  };
+
+  /* Rebuild the indicator dropdown so it lists only indicators that suit this kind of titration. */
+  function populateIndicatorOptions(family) {
+    const sel = document.getElementById('customIndicator');
+    const want = savedIndicatorChoice || sel.value || 'auto';
+    sel.innerHTML = '';
+    const add = function (value, text) { const o = document.createElement('option'); o.value = value; o.textContent = text; sel.appendChild(o); };
+    add('auto', 'Recommended Indicator (Auto-selected)');
+    if (family) Object.keys(indicatorLibrary).forEach(function (k) { if (indicatorLibrary[k].family === family) add(k, indicatorLibrary[k].label); });
+    sel.value = Array.from(sel.options).some(function (o) { return o.value === want; }) ? want : 'auto';
+    const lab = document.querySelector('label[for="customIndicator"]');
+    if (lab) lab.textContent = family ? 'Select Reaction Indicator (' + INDICATOR_FAMILY_NAMES[family] + ' indicators):' : 'Select Reaction Indicator (For Experimentation):';
+    indicatorFamilyShown = family;
+  }
+
+  /* Educational hint: would this indicator give an accurate end point for the current titration? */
+  function indicatorAdviceHTML(key) {
+    if (flaskInputMode === 'unknown' || flaskInputMode === 'game') return '';
+    const c = getPairContext();
+    if (!c) return '';
+    const r = estimateEndpointError(key, c);
+    if (!r.reachable) {
+      return '<div style="color:#b91c1c;">✖ Unsuitable: ' + (r.early
+        ? 'this indicator changes colour long before the equivalence point (within the first 30 % of the titrant).'
+        : 'this indicator would not change colour until well after the equivalence point (beyond 170 %).') + '</div>';
+    }
+    const a = Math.abs(r.errPct), sign = r.errPct >= 0 ? '+' : '−';
+    const where = 'colour change at ≈ ' + r.vEnd.toFixed(2) + ' mL (' + sign + a.toFixed(2) + ' % vs equivalence at ' + c.eqVol.toFixed(2) + ' mL)';
+    if (a <= 0.5) return '<div style="color:#15803d;">✔ Good choice: ' + where + '.</div>';
+    if (a <= 2) return '<div style="color:#b45309;">⚠ Marginal: ' + where + '.</div>';
+    return '<div style="color:#b91c1c;">✖ Poor choice: ' + where + '.</div>';
+  }
+
   function updateCustomIndicator() {
-    globalSelectedIndicator = document.getElementById('customIndicator').value;
-    const infoDiv = document.getElementById('indicatorDisplayInfo');
     const bKey = document.getElementById('buretteChem').value;
     const fKey = document.getElementById('flaskChem').value;
-    const config = getPairConfig(bKey, fKey);
-    let recIndicator = config ? config.indicator : 'N/A';
-    
-    if (globalSelectedIndicator === 'auto') {
-      infoDiv.innerText = (bKey && fKey && config) ? `Auto-selected: ${recIndicator}` : '';
+    const config = (bKey && fKey) ? getPairConfig(bKey, fKey) : null;
+    const family = config ? getTitrationFamily(bKey, fKey) : null;
+    if (family !== indicatorFamilyShown) populateIndicatorOptions(family);
+    if (config) savedIndicatorChoice = null;               // a saved choice is applied once, then forgotten
+
+    const sel = document.getElementById('customIndicator');
+    globalSelectedIndicator = sel.value || 'auto';
+    const infoDiv = document.getElementById('indicatorDisplayInfo');
+    if (globalSelectedIndicator === 'auto' || !indicatorLibrary[globalSelectedIndicator]) {
+      infoDiv.textContent = (bKey && fKey && config) ? 'Auto-selected: ' + config.indicator : '';
     } else {
-      infoDiv.innerText = indicatorLibrary[globalSelectedIndicator].text;
+      infoDiv.innerHTML = '';
+      const t = document.createElement('div'); t.textContent = indicatorLibrary[globalSelectedIndicator].text; infoDiv.appendChild(t);
+      const adv = indicatorAdviceHTML(globalSelectedIndicator);
+      if (adv) { const d = document.createElement('div'); d.innerHTML = adv; d.style.fontWeight = 'normal'; infoDiv.appendChild(d); }
     }
     updateSimColors();
   }
