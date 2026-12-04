@@ -13,3 +13,5 @@
   let realityFloaterTimeouts = {};
   let pendingActionType = null;
   let globalSelectedIndicator = 'auto'; // Tracks user indicator override
+  let savedIndicatorChoice = null;   // indicator saved in the previous session (applied once the list is built)
+  let indicatorFamilyShown = null;   // which indicator family the dropdown currently lists
