@@ -769,15 +769,25 @@
 <script>
 /* Startup diagnostics: if any script fails to load or crashes, show exactly which one instead of a silent frozen page. */
 (function () {
+  var counts = {};
   function banner(msg) {
     var b = document.getElementById('startupErrorBanner');
     if (!b) {
       b = document.createElement('div');
       b.id = 'startupErrorBanner';
-      b.style.cssText = 'position:fixed;left:0;right:0;top:0;z-index:99999;background:#b91c1c;color:#fff;padding:10px 14px;font:14px/1.4 system-ui,sans-serif;box-shadow:0 2px 8px rgba(0,0,0,.4);';
+      b.style.cssText = 'position:fixed;left:0;right:0;top:0;z-index:99999;background:#b91c1c;color:#fff;padding:10px 40px 10px 14px;font:14px/1.4 system-ui,sans-serif;box-shadow:0 2px 8px rgba(0,0,0,.4);max-height:40vh;overflow:auto;';
+      var x = document.createElement('button');
+      x.type = 'button'; x.textContent = '\u2715'; x.title = 'Dismiss';
+      x.style.cssText = 'position:absolute;top:6px;right:8px;background:transparent;border:0;color:#fff;font-size:18px;cursor:pointer;';
+      x.onclick = function () { b.remove(); counts = {}; };
+      b.appendChild(x);
       document.body.appendChild(b);
     }
-    var p = document.createElement('div'); p.textContent = msg; b.appendChild(p);
+    // identical messages are shown once, with a counter
+    var row = counts[msg];
+    if (!row) { row = counts[msg] = { n: 0, el: document.createElement('div') }; b.appendChild(row.el); }
+    row.n++;
+    row.el.textContent = msg + (row.n > 1 ? '  (\u00d7' + row.n + ')' : '');
   }
   window.addEventListener('error', function (e) {
     var t = e.target;
@@ -807,4 +817,3 @@
 
 </body>
 </html>
-
