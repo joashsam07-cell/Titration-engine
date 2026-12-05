@@ -237,10 +237,20 @@
     // Check if table contains data to print, if empty (like via simulation bypass), just show a notice
     if(originalTable.querySelector('tbody').rows.length > 0) {
         const clonedTable = originalTable.cloneNode(true);
+        // The copy is for display only: it must not repeat the original's ids (that made every later
+        // '#readingTable tr' lookup also match the report rows, which have no input boxes).
+        clonedTable.removeAttribute('id');
+        clonedTable.querySelectorAll('[id]').forEach(el => el.removeAttribute('id'));
         clonedTable.querySelectorAll('input').forEach(input => {
           const td = input.closest('td');
           td.innerText = input.value;
         });
+        // drop the "Action" (delete) column from the printed copy
+        const headCells = Array.from(clonedTable.querySelectorAll('thead th'));
+        const actIdx = headCells.findIndex(th => /action/i.test(th.textContent));
+        if (actIdx >= 0) {
+          clonedTable.querySelectorAll('tr').forEach(tr => { if (tr.children[actIdx]) tr.removeChild(tr.children[actIdx]); });
+        }
         reportTableWrapper.appendChild(clonedTable);
     } else {
         reportTableWrapper.innerHTML = `<em style="color:#64748b; font-size:0.9rem;">(Tabular readings not utilized for this calculation basis)</em>`;
