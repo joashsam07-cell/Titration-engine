@@ -19,10 +19,9 @@
     });
     
     document.querySelectorAll('#readingTable tbody tr').forEach(tr => {
-      state.table.push({
-        init: tr.querySelector('.b-init').value,
-        fin: tr.querySelector('.b-final').value
-      });
+      const i = tr.querySelector('.b-init'), f = tr.querySelector('.b-final');
+      if (!i || !f) return;                       // not an input row (e.g. a display copy)
+      state.table.push({ init: i.value, fin: f.value });
     });
     
     localStorage.setItem('titrationEngineSession', JSON.stringify(state));
