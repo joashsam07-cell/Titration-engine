@@ -678,6 +678,61 @@
   });
 
 
+  /* ================= 5b) REPORT / CALCULATION HEALTH ================= */
+  suite('5b. Calculation report keeps the page healthy', function () {
+    test('the page has no duplicate element ids', async function () {
+      const A = await needApp();
+      const ids = {}; A.document.querySelectorAll('[id]').forEach(function (el) { ids[el.id] = (ids[el.id] || 0) + 1; });
+      const dup = Object.keys(ids).filter(function (k) { return ids[k] > 1; });
+      assert(!dup.length, 'duplicate ids: ' + dup.join(', '));
+    });
+
+    test('building the report adds no duplicate ids, drops the delete column, and saving the session still works', async function () {
+      const A = await needApp();
+      const realFetch = A.fetch, realAlert = A.alert;
+      A.fetch = function () { return Promise.resolve({}); };      // never send test data to the real spreadsheet
+      A.alert = function () {};
+      try {
+        A.setFlaskInputMode('normality');
+        setVal(A, 'buretteChem', 'naoh'); setVal(A, 'flaskChem', 'hcl');
+        if (!A.document.querySelectorAll('.b-init').length) A.addRow();
+        setVal(A, 'pipettedVol', '10', 'input'); setVal(A, 'flaskNormality', '0.1', 'input'); setVal(A, 'buretteNormality', '0.1', 'input');
+        const ini = A.document.querySelector('.b-init'), fin = A.document.querySelector('.b-final');
+        ini.value = '0'; fin.value = '10.30'; A.updateTiter(ini);
+        A.performCalculation('table');
+
+        const wrapper = A.document.getElementById('reportTableWrapper');
+        assert(wrapper.querySelector('table'), 'the report should contain a copy of the readings table');
+        eq(wrapper.querySelectorAll('[id]').length, 0, 'ids inside the report copy');
+        eq(wrapper.querySelectorAll('button').length, 0, 'delete buttons inside the report copy');
+        assert(!/action/i.test(wrapper.textContent), 'the Action column should not be printed');
+        const ids = {}; A.document.querySelectorAll('[id]').forEach(function (el) { ids[el.id] = (ids[el.id] || 0) + 1; });
+        const dup = Object.keys(ids).filter(function (k) { return ids[k] > 1; });
+        assert(!dup.length, 'duplicate ids after the report: ' + dup.join(', '));
+
+        let err = null;
+        try { A.saveAppSession(); A.deleteRow(A.document.querySelector('#readingTable .btn-delete')); A.addRow(); } catch (e) { err = e.message; }
+        assert(!err, 'saving / editing the table threw: ' + err);
+        const saved = JSON.parse(A.localStorage.getItem('titrationEngineSession') || '{"table":[]}');
+        assert(Array.isArray(saved.table), 'saved table');
+        assert(!A.document.getElementById('startupErrorBanner'), 'no error banner after building the report');
+      } finally {
+        A.fetch = realFetch; A.alert = realAlert;
+        A.document.querySelectorAll('#readingTable .b-init, #readingTable .b-final').forEach(function (i) { i.value = ''; });
+        A.document.getElementById('reportTableWrapper').innerHTML = '';
+      }
+    });
+
+    test('session saving tolerates a table row without input boxes', async function () {
+      const A = await needApp();
+      const tbody = A.document.querySelector('#readingTable tbody');
+      const odd = A.document.createElement('tr'); odd.innerHTML = '<td>x</td><td>1</td><td>2</td><td>1</td>'; tbody.appendChild(odd);
+      let err = null;
+      try { A.saveAppSession(); } catch (e) { err = e.message; } finally { odd.remove(); }
+      assert(!err, 'saveAppSession threw: ' + err);
+    });
+  });
+
   /* ================= 6) INDICATORS BY TITRATION TYPE ================= */
   suite('6. Indicators by titration type', function () {
     const FAMILIES = ['acidbase', 'redox', 'complex', 'iodo', 'nonaq'];
